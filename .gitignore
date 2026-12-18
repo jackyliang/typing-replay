@@ -1,0 +1,37 @@
+# Local recordings, fitted models, exports and practice data
+/output/
+/session*.html
+/typing-replay*.html
+*.mov
+*.MOV
+*.mp4
+*.m4v
+*.webm
+*.mkv
+*.avi
+*.wav
+*.aac
+*.mp3
+*.srt
+*.csv
+*.json
+*.task
+*.pt
+*.pth
+*.onnx
+*.tflite
+*.txt
+!requirements*.txt
+assets/replay.js
+
+# Tooling and local settings
+.DS_Store
+.env*
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+*.key
+*.pem

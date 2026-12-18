@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mark fingertips</title>
+    <link rel="stylesheet" href="setup.css" />
+    <style>
+      main {
+        max-width: 940px;
+        padding-bottom: 40px;
+      }
+      input[type='file'] {
+        max-width: 100%;
+      }
+      .tools {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      #seek {
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Mark fingertips</h1>
+        <button class="primary" id="save" disabled>Save labels</button>
+      </header>
+      <p>
+        For training your own fingertip model. Choose your practice video and click the center of every
+        visible fingertip. Keep the frame, then repeat at different hand positions. Skip hidden fingers.
+      </p>
+      <input id="pick" type="file" aria-label="Practice video" accept="video/*" />
+      <p id="feedback" role="status"></p>
+      <section id="work" hidden>
+        <div class="stage">
+          <video playsinline muted preload="auto"></video
+          ><svg id="board" aria-label="Mark visible fingertips"></svg>
+        </div>
+        <div id="transport">
+          <button id="prev" aria-label="Step back">‹</button>
+          <input type="range" id="seek" aria-label="Position" min="0" max="1" step="0.001" value="0" />
+          <button id="next" aria-label="Step forward">›</button>
+          <time id="clock"></time>
+        </div>
+        <div class="tools">
+          <button id="keep" class="primary">Keep frame</button>
+          <button id="undo">Undo</button><button id="skip">Skip ahead</button
+          ><button id="remove">Remove frame</button>
+        </div>
+        <p class="note">
+          Only kept frames are saved. Returning to a kept frame lets you update it. The JSON contains
+          times and points only.
+        </p>
+      </section>
+    </main>
+    <script>
+      'use strict';
+      const byId = (id) => document.getElementById(id);
+      const video = document.querySelector('video');
+      const board = byId('board');
+      const seek = byId('seek');
+      const frames = new Map();
+      let url,
+        points = [],
+        t = 0;
+      function render() {
+        board.replaceChildren();
+        for (const [x, y] of points) {
+          const mark = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          mark.setAttribute('cx', x * video.videoWidth);
+          mark.setAttribute('cy', y * video.videoHeight);
+          mark.setAttribute('r', Math.max(3, video.videoWidth / 140));
+          mark.setAttribute('stroke', 'white');
+          mark.setAttribute('stroke-width', Math.max(1, video.videoWidth / 560));
+          mark.setAttribute('fill', '#007aff');
+          board.append(mark);
+        }
+        byId('feedback').textContent =
+          frames.size + ' kept · ' + points.length + ' points on this frame';
+        byId('clock').textContent = t.toFixed(3) + 's';
+        byId('undo').disabled = !points.length;
+        byId('save').disabled = ![...frames.values()].some((row) => row.length);
+        byId('remove').disabled = !frames.has(t);
+      }
+      function go(time) {
+        t = Number(Math.max(0, Math.min(time, video.duration - 0.002)).toFixed(3));
+        video.currentTime = t;
+        seek.value = t;
+        points = [...(frames.get(t) || [])];
+        render();
+      }
+      function advance() {
+        go(t + Math.min(0.5, video.duration / 80));
+      }
+      byId('pick').onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (url) URL.revokeObjectURL(url);
+        frames.clear();
+        points = [];
+        byId('save').disabled = true;
+        byId('work').hidden = true;
+        video.src = url = URL.createObjectURL(file);
+      };
+      video.onloadedmetadata = () => {
+        if (!Number.isFinite(video.duration) || !video.videoHeight) {
+          video.onerror();
+          return;
+        }
+        document.documentElement.style.setProperty('--ratio', video.videoWidth / video.videoHeight);
+        board.setAttribute('viewBox', '0 0 ' + video.videoWidth + ' ' + video.videoHeight);
+        byId('work').hidden = false;
+        seek.max = video.duration;
+        go(0);
+      };
+      video.onerror = () => {
+        byId('feedback').textContent = 'This file could not be opened. Try an H.264 MP4.';
+      };
+      board.onclick = (e) => {
+        if (points.length >= 10) return;
+        const box = board.getBoundingClientRect();
+        points.push([(e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height]);
+        render();
+      };
+      seek.oninput = () => go(Number(seek.value));
+      byId('prev').onclick = () => go(t - 0.04);
+      byId('next').onclick = () => go(t + 0.04);
+      byId('undo').onclick = () => {
+        points.pop();
+        render();
+      };
+      byId('skip').onclick = advance;
+      byId('keep').onclick = () => {
+        frames.set(t, [...points]);
+        advance();
+      };
+      byId('remove').onclick = () => {
+        frames.delete(t);
+        points = [];
+        render();
+      };
+      byId('save').onclick = () => {
+        const data = [...frames.entries()]
+          .sort((a, b) => a[0] - b[0])
+          .map(([t, points]) => ({ t, points }));
+        const link = document.createElement('a');
+        link.download = 'labels.json';
+        link.href = URL.createObjectURL(
+          new Blob([JSON.stringify({ frames: data })], { type: 'application/json' }),
+        );
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      };
+    </script>
+  </body>
+</html>

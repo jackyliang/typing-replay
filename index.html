@@ -1,0 +1,1390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Typing Replay</title>
+<style>* {
+  box-sizing: border-box;
+}
+:root {
+  color: #1d1d1f;
+  background: white;
+  font:
+    16px/1.45 -apple-system,
+    BlinkMacSystemFont,
+    'SF Pro Text',
+    system-ui,
+    sans-serif;
+  --blue: #06c;
+  --gray: #646469;
+  --border: 1px solid #e3e3e8;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+main {
+  width: min(1150px, 92%);
+  margin: 0 auto;
+}
+button,
+input,
+textarea,
+progress {
+  font: inherit;
+  color: inherit;
+  accent-color: var(--blue);
+}
+button,
+summary {
+  cursor: pointer;
+}
+button {
+  border: 0;
+  background: #f2f2f5;
+  font-size: 0.9rem;
+  font-weight: 550;
+  border-radius: 12px;
+  padding: 10px 16px;
+}
+button:hover {
+  color: var(--blue);
+}
+button:disabled {
+  opacity: 0.43;
+  pointer-events: none;
+}
+button.primary {
+  background: var(--blue);
+  color: white;
+}
+button.primary:hover {
+  background: #0059b4;
+}
+a,
+summary {
+  color: var(--blue);
+}
+h1,
+h2,
+summary {
+  font-weight: 600;
+  line-height: 1.22;
+}
+h1 {
+  font-size: 1.65rem;
+}
+h2 {
+  font-size: 1.08rem;
+}
+p {
+  color: var(--gray);
+  font-size: 0.92rem;
+  text-wrap: pretty;
+  margin: 0.6rem 0 0.9rem;
+}
+p.note {
+  font-size: 0.82rem;
+}
+[role='alert'] {
+  color: #a5271b;
+}
+#welcome,
+#loading {
+  min-height: 96dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.drop {
+  padding: 54px 30px;
+  max-width: 540px;
+  border-radius: 28px;
+}
+.drop svg {
+  color: var(--blue);
+}
+.drop h1 {
+  font-size: 2.25rem;
+  margin: 20px 0 12px;
+}
+.drop p {
+  font-size: 1.08rem;
+  line-height: 1.5;
+}
+.drop button {
+  border-radius: 28px;
+  font-size: 1rem;
+  padding: 13px 28px;
+  margin: 16px 0;
+}
+.drop p.note {
+  font-size: 0.83rem;
+  margin: 4px 0;
+}
+.drag .drop {
+  outline: 2px dashed var(--blue);
+  background: #f6faff;
+}
+#loading progress {
+  margin: 22px 0;
+}
+header,
+header > div,
+.row,
+#transport,
+.review,
+#steps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header,
+.row {
+  justify-content: space-between;
+}
+header {
+  margin: 36px 0 30px;
+}
+#again,
+.small {
+  padding: 8px;
+  color: var(--blue);
+  background: none;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 32%);
+  gap: clamp(24px, 4vw, 60px);
+}
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: calc(63dvh * var(--ratio));
+  margin: auto;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #f5f5f7;
+  aspect-ratio: var(--ratio);
+}
+video,
+#board {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#board {
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+#transport {
+  font-size: 0.9rem;
+  margin: 10px 0;
+}
+#transport input {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+time,
+#count {
+  font-size: 0.88rem;
+  color: var(--gray);
+  font-variant-numeric: tabular-nums;
+}
+#play {
+  width: 65px;
+  padding: 9px;
+}
+.readout {
+  margin: 22px 0 30px;
+}
+.readout h2 {
+  font-size: 0.92rem;
+  color: var(--gray);
+  font-weight: 500;
+}
+#result {
+  display: block;
+  max-height: 8em;
+  overflow: auto;
+  font-size: clamp(1.4rem, 2.2vw, 2rem);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  line-height: 1.3;
+  margin: 8px 0;
+}
+#result:empty {
+  display: none;
+}
+aside section,
+details {
+  border-bottom: var(--border);
+  padding: 20px 0;
+}
+aside section:first-child {
+  padding-top: 0;
+}
+details:last-child {
+  border: none;
+}
+#steps span {
+  font-weight: 600;
+  border: var(--border);
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  color: var(--gray);
+}
+#steps span.active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+}
+#steps span.set {
+  background: #edf6ff;
+  border-color: transparent;
+  color: var(--blue);
+}
+.review {
+  gap: 6px;
+  justify-content: start;
+  flex-wrap: wrap;
+}
+.review button {
+  padding: 10px 12px;
+  min-width: 36px;
+}
+#prev,
+#next {
+  font-size: 1.45rem;
+  line-height: 1;
+  padding: 8px;
+}
+#key,
+textarea {
+  border: 1px solid #cacace;
+  border-radius: 10px;
+  min-width: 0;
+  background: white;
+  padding: 10px;
+}
+#key {
+  text-align: center;
+  height: 42px;
+  width: 46px;
+  padding: 0;
+  font-size: 1.18rem;
+}
+.controls {
+  justify-content: start;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.controls button {
+  padding: 10px 12px;
+}
+textarea {
+  width: 100%;
+  resize: vertical;
+}
+summary {
+  font-size: 0.98rem;
+}
+#hand-progress {
+  width: 100%;
+}
+#view {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: white;
+}
+#back {
+  align-self: start;
+  margin: 12px 18px;
+}
+iframe {
+  display: block;
+  width: 100%;
+  flex: 1;
+  border: 0;
+}
+@media (max-width: 800px) {
+  .workspace {
+    display: block;
+  }
+  header {
+    margin: 20px 0;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  h1 {
+    font-size: 1.32rem;
+  }
+  header button {
+    padding: 10px 12px;
+  }
+  .drop {
+    padding: 30px 12px;
+  }
+  .stage {
+    max-width: calc(50dvh * var(--ratio));
+  }
+  aside section:first-child {
+    border-top: var(--border);
+    padding-top: 15px;
+  }
+  .readout {
+    margin-bottom: 20px;
+  }
+}
+
+#result button {
+  background: none;
+  font: inherit;
+  line-height: 1.35;
+  border-radius: 4px;
+  min-width: 0.48em;
+  padding: 0 1px;
+  color: inherit;
+  white-space: pre;
+}
+#result button.soft {
+  color: #76767b;
+}
+#result button.chosen,
+#result button:hover {
+  background: #e7f2ff;
+  color: var(--blue);
+}
+#result button.changed {
+  text-decoration: dotted underline 0.07em;
+  text-underline-offset: 0.15em;
+}
+</style>
+</head>
+<body>
+<main>
+  <section id="welcome" hidden>
+    <div class="drop">
+      <svg aria-hidden="true" viewBox="0 0 52 36" width="56" height="40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+        <rect x="2" y="3" width="48" height="30" rx="6"/><path d="M10 12h1m6 0h1m6 0h1m6 0h1m6 0h1M10 18h1m6 0h1m6 0h1m6 0h1m6 0h1M17 25h18"/>
+      </svg>
+      <h1>Typing Replay</h1>
+      <p>See which keys you might have pressed. Choose a short practice video with a clear, steady view of the keyboard.</p>
+      <button type="button" class="primary" id="choose">Choose video</button>
+      <input id="pick" type="file" accept="video/*" hidden>
+      <p class="note">You can also drop a video here. It stays on this device.</p>
+      <p class="note">Use non-sensitive text and a recording you have permission to use.</p>
+    </div>
+    <p id="load-error" role="alert" hidden></p>
+  </section>
+
+  <section id="loading" hidden>
+    <h2>Reading your video</h2>
+    <progress id="progress" max="1"></progress>
+    <button id="cancel">Cancel</button>
+  </section>
+
+  <section id="editor" hidden>
+    <header>
+      <div><h1>Typing Replay</h1><button id="again">Change video</button></div>
+      <div>
+        <button id="preview" disabled>Preview</button>
+        <button id="save" class="primary" disabled>Save replay</button>
+      </div>
+    </header>
+    <div class="workspace">
+      <div class="left">
+        <div class="stage">
+          <video id="source"  playsinline preload="auto"></video>
+          <svg id="board" aria-label="Mark the key centers on the video" role="img"></svg>
+        </div>
+        <div id="transport">
+          <button id="play" aria-label="Play">Play</button>
+          <input type="range" id="seek" aria-label="Position" min="0" max="1" step="any" value="0">
+          <time id="clock">0:00.00</time>
+        </div>
+        <section class="readout">
+          <h2 id="result-label">Estimated text</h2>
+          <div id="result" role="group" aria-label="Jump to a tap"></div>
+          <p class="note" id="hint"></p>
+        </section>
+      </div>
+      <aside>
+        <section>
+          <div class="row"><h2>Mark the keyboard</h2><button id="reset" class="small">Reset</button></div>
+          <p id="instruction">Pause on a clear frame. Select the center of each letter in order.</p>
+          <div id="steps" aria-live="polite"><span>Q</span><span>P</span><span>Z</span><span>M</span></div>
+          <p id="map-error" role="alert" hidden></p>
+        </section>
+        <section>
+          <div class="row"><h2>Review taps</h2><span id="count"></span></div>
+          <p id="tap-note">Check each suggested tap. A key release can sound like a second press.</p>
+          <div class="row review">
+            <button id="prev" aria-label="Previous tap">‹</button>
+            <input id="key" maxlength="2" aria-label="Selected key" placeholder="·" autocomplete="off" autocorrect="off" spellcheck="false">
+            <button id="next" aria-label="Next tap">›</button>
+            <button id="space">Space</button><button id="enter">Return</button>
+          </div>
+          <div class="row controls">
+            <button id="add">Add tap here</button><button id="remove">Remove tap</button>
+          </div>
+        </section>
+        <details id="input-panel">
+          <summary>Use your own text</summary>
+          <p>Optional. Paste the passage you typed. The replay will label it as provided text.</p>
+          <textarea id="reference" placeholder="Paste your practice text" aria-label="Practice text" rows="4" spellcheck="false"></textarea>
+        </details>
+        <details id="hand-panel" hidden>
+          <summary>Track fingertips</summary>
+          <p>Download the hand model and software from Google and jsDelivr. Your video stays in this browser.</p>
+          <button id="hands">Download and track</button>
+          <progress id="hand-progress" max="1" hidden></progress>
+          <p id="hand-status" role="status"></p>
+        </details>
+      </aside>
+    </div>
+    <p class="note">The saved HTML includes your video, its sound, and your text. Check it before sharing.</p>
+    <p id="save-error" role="alert" hidden></p>
+  </section>
+  <section id="view" hidden>
+    <button id="back">‹ Back to editing</button>
+    <iframe id="player" title="Replay preview" allow="autoplay"></iframe>
+  </section>
+</main>
+<script>
+const startingClip=null;
+const playerTemplate="\u003c!doctype html>\n\u003chtml lang=\"en\">\n\u003chead>\n  \u003cmeta charset=\"utf-8\">\n  \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n  \u003cmeta name=\"color-scheme\" content=\"light\">\n  \u003ctitle>Typing replay\u003c/title>\n  \u003cstyle>/*!\nMIT License\n\nCopyright (c) Tailwind Labs, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n*/\n/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */\n@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:block))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-font-weight:initial;--tw-ordinal:initial;--tw-slashed-zero:initial;--tw-numeric-figure:initial;--tw-numeric-spacing:initial;--tw-numeric-fraction:initial}}}@layer theme{:root,:host{--font-sans:-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\";--font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace;--color-neutral-950:oklch(14.5% 0 none);--color-white:#fff;--spacing:.25rem;--text-xl:1.25rem;--text-xl--line-height:calc(1.75 / 1.25);--font-weight-semibold:600;--default-font-family:var(--font-sans);--default-mono-font-family:var(--font-mono)}}@layer base{*,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring:where(:not(iframe)){outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab, red, red)){::placeholder{color:color-mix(in oklab, currentcolor 50%, transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}}@layer components;@layer utilities{.pointer-events-none{pointer-events:none}.sr-only{clip-path:inset(50%);white-space:nowrap;border-width:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.block{display:block}.flex{display:flex}.size-3{width:calc(var(--spacing) * 3);height:calc(var(--spacing) * 3)}.size-3\\.5{width:calc(var(--spacing) * 3.5);height:calc(var(--spacing) * 3.5)}.size-4{width:calc(var(--spacing) * 4);height:calc(var(--spacing) * 4)}.size-5{width:calc(var(--spacing) * 5);height:calc(var(--spacing) * 5)}.size-full{width:100%;height:100%}.w-full{width:100%}.flex-1{flex:1}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-1\\.5{gap:calc(var(--spacing) * 1.5)}.gap-2{gap:calc(var(--spacing) * 2)}.gap-4{gap:calc(var(--spacing) * 4)}.overflow-hidden{overflow:hidden}.bg-white{background-color:var(--color-white)}.text-xl{font-size:var(--text-xl);line-height:var(--tw-leading,var(--text-xl--line-height))}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.text-balance{text-wrap:balance}.text-pretty{text-wrap:pretty}.whitespace-nowrap{white-space:nowrap}.text-neutral-950{color:var(--color-neutral-950)}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, )}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}@media (min-width:40rem){.sm\\:gap-3{gap:calc(var(--spacing) * 3)}}}@property --tw-font-weight{syntax:\"*\";inherits:false}@property --tw-ordinal{syntax:\"*\";inherits:false}@property --tw-slashed-zero{syntax:\"*\";inherits:false}@property --tw-numeric-figure{syntax:\"*\";inherits:false}@property --tw-numeric-spacing{syntax:\"*\";inherits:false}@property --tw-numeric-fraction{syntax:\"*\";inherits:false}\u003c/style>\n  \u003cstyle>:root {\n  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', system-ui, sans-serif;\n  color: #1d1d1f;\n  background: #fff;\n  --frame-ratio: 1.77778;\n  --accent: #007aff;\n  --secondary: #6e6e73;\n  --safe-top: max(20px, env(safe-area-inset-top));\n  --safe-bottom: max(20px, env(safe-area-inset-bottom));\n}\n\nbody {\n  min-height: 100dvh;\n  display: grid;\n  place-items: center;\n  padding: var(--safe-top) max(20px, 4vw) var(--safe-bottom);\n}\n\nmain {\n  width: min(100%, 1000px, max(440px, (100dvh - 280px) * var(--frame-ratio)));\n  min-width: 0;\n  container-type: inline-size;\n}\n\n.picture {\n  width: min(100%, (100dvh - 280px) * var(--frame-ratio));\n  margin-inline: auto;\n  aspect-ratio: var(--frame-ratio);\n  border-radius: clamp(14px, 2.2cqw, 24px);\n  background: #f5f5f7;\n}\nvideo {\n  height: 100%;\n  cursor: pointer;\n}\n.actions a {\n  padding: 10px 0;\n}\n#empty {\n  font-size: 18px;\n  color: var(--secondary);\n  text-wrap: pretty;\n}\n.single svg {\n  display: none;\n}\n.contact {\n  fill: #007aff15;\n  stroke: var(--accent);\n  stroke-width: 2;\n  stroke-dasharray: 4 3;\n  vector-effect: non-scaling-stroke;\n}\n#problem:not([hidden]) {\n  display: grid;\n  place-items: center;\n  padding: 2rem;\n  background: #f5f5f7;\n  color: var(--secondary);\n  text-align: center;\n}\n\nbutton,\nselect,\ninput {\n  cursor: pointer;\n}\nbutton,\n.select,\n.scrub {\n  touch-action: manipulation;\n}\nbutton:focus-visible,\n.select:has(:focus-visible),\n.scrub:has(:focus-visible) {\n  outline: 3px solid var(--accent);\n  outline-offset: 2px;\n  border-radius: 8px;\n}\n\n.control,\n.select {\n  position: relative;\n  min-width: 36px;\n  height: 40px;\n  display: inline-flex;\n  justify-content: center;\n  align-items: center;\n  border-radius: 12px;\n}\n.select select {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  opacity: 0;\n}\n#controls {\n  color: #29292c;\n  margin: 8px -7px 0;\n}\n.scrub {\n  height: 40px;\n  min-width: 32px;\n}\n.rail {\n  position: absolute;\n  top: calc(50% - 2px);\n  left: 5px;\n  right: 5px;\n  height: 4px;\n  background: #e9e9eb;\n  border-radius: 99px;\n  overflow: hidden;\n}\n#elapsed {\n  display: block;\n  height: 100%;\n  background: #29292c;\n  transform-origin: left;\n  transform: scaleX(0);\n}\n#seek {\n  appearance: none;\n  margin: 0;\n  background: transparent;\n  outline: none;\n}\n#seek::-webkit-slider-thumb {\n  appearance: none;\n  width: 10px;\n  height: 10px;\n  border-radius: 50%;\n  background: #29292c;\n}\n#seek::-moz-range-thumb {\n  width: 10px;\n  height: 10px;\n  border: 0;\n  border-radius: 50%;\n  background: #29292c;\n}\n#seek::-moz-range-track {\n  background: transparent;\n}\n.time {\n  font-size: 13px;\n  color: var(--secondary);\n  font-weight: 500;\n}\n#now {\n  color: #29292c;\n}\n.divider {\n  display: inline-block;\n  padding-inline: 4px;\n  color: #a8a8ae;\n}\n.speed {\n  width: 46px;\n  font-size: 14px;\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n}\n#sound {\n  margin-left: -6px;\n}\n\n#transcript {\n  margin-top: clamp(12px, 2.6cqw, 28px);\n}\n.section-head {\n  color: var(--secondary);\n  font-size: 15px;\n  font-weight: 500;\n}\n.version {\n  gap: 7px;\n}\n#read {\n  height: 40px;\n  font-size: 14px;\n}\n#window {\n  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro', system-ui, sans-serif;\n  font-size: clamp(24px, 3.65cqw, 37px);\n  line-height: 1.24;\n  height: 3.72em;\n  font-weight: 500;\n  margin-top: 6px;\n  overflow: hidden;\n  overflow-wrap: anywhere;\n  color: #1d1d1f;\n}\n#words {\n  white-space: pre-wrap;\n}\n#words::after {\n  content: '';\n  display: inline-block;\n  vertical-align: -0.12em;\n  width: 0.07em;\n  height: 1em;\n  margin: 0 -0.1em 0 0.03em;\n  border-radius: 3px;\n  background: var(--accent);\n}\n.done #words::after {\n  visibility: hidden;\n}\n#words .past {\n  color: #949498;\n}\n#words.raw .past {\n  color: inherit;\n}\n.uncertain {\n  color: #707074;\n}\n.amended {\n  text-decoration-line: underline;\n  text-decoration-style: dotted;\n  text-decoration-color: #909096;\n  text-decoration-thickness: 0.07em;\n  text-underline-offset: 0.13em;\n}\n.tip {\n  fill: white;\n  stroke: #17171733;\n  stroke-width: 2;\n}\n.orbit {\n  stroke: white;\n  stroke-opacity: 0.9;\n  stroke-width: 3.25;\n  fill: none;\n}\n.active circle {\n  fill: var(--accent);\n  stroke: white;\n  stroke-width: 4;\n}\n.active text {\n  fill: white;\n  font:\n    600 36px -apple-system,\n    BlinkMacSystemFont,\n    system-ui,\n    sans-serif;\n  text-anchor: middle;\n}\n\ndialog {\n  width: min(92vw, 620px);\n  max-height: min(86dvh, 800px);\n  margin: auto;\n  padding: clamp(20px, 4vw, 32px);\n  border: 1px solid #00000010;\n  border-radius: 24px;\n  overscroll-behavior: contain;\n}\ndialog::backdrop {\n  background: rgb(0 0 0 / 25%);\n}\n#close {\n  width: 32px;\n  height: 32px;\n  min-width: 32px;\n  background: #f2f2f4;\n  border-radius: 100%;\n}\n#explain {\n  margin: 14px 0 18px;\n  font-size: 15px;\n  color: var(--secondary);\n  line-height: 1.45;\n}\n#passages button {\n  display: grid;\n  grid-template-columns: 43px 1fr;\n  gap: 10px;\n  width: 100%;\n  padding: 13px 0;\n  text-align: left;\n  border-top: 1px solid #eeeef0;\n  font-size: 17px;\n  line-height: 1.4;\n}\n#passages time {\n  font-variant-numeric: tabular-nums;\n  color: var(--secondary);\n  font-size: 14px;\n  padding-top: 2px;\n}\n\n@media (hover: hover) {\n  #play:hover,\n  #sound:hover,\n  .select:not(.single):hover,\n  .actions a:hover,\n  #read:hover,\n  #passages button:hover {\n    color: var(--accent);\n  }\n  #seek:hover::-webkit-slider-thumb {\n    background: var(--accent);\n    transform: scale(1.25);\n  }\n}\n\n@media (max-width: 640px) {\n  .time {\n    font-size: 12px;\n  }\n  .speed {\n    font-size: 13px;\n  }\n  .section-head,\n  #read {\n    font-size: 14px;\n  }\n  .version,\n  #read {\n    min-height: 44px;\n  }\n  #controls {\n    gap: 5px;\n  }\n  #window {\n    height: 4.96em;\n  }\n  .picture {\n    width: min(100%, (100dvh - 292px) * var(--frame-ratio));\n  }\n  body:not(.vertical) #window {\n    height: 6.2em;\n  }\n}\n@media (max-width: 365px) {\n  .divider,\n  #total {\n    display: none;\n  }\n}\n@media (min-width: 800px) and (min-height: 531px) {\n  .vertical main {\n    width: min(100%, 980px);\n    display: grid;\n    align-items: start;\n    grid-template-columns: minmax(260px, min(48%, (100dvh - 110px) * var(--frame-ratio))) 1fr;\n    column-gap: 5%;\n  }\n  .vertical .picture {\n    width: min(100%, (100dvh - 110px) * var(--frame-ratio));\n  }\n  .vertical #transcript {\n    grid-column: 2;\n    grid-row: 1 / 3;\n    margin-top: 0;\n    min-width: 0;\n  }\n  .vertical #window {\n    font-size: 28px;\n    height: 9.92em;\n  }\n  .vertical #controls {\n    gap: 5px;\n  }\n}\n@media (max-height: 530px) and (orientation: landscape) {\n  body {\n    padding: 16px;\n  }\n  main {\n    width: min(100%, 1050px);\n    display: grid;\n    grid-template-columns: 54% 1fr;\n    align-items: center;\n    column-gap: 4%;\n  }\n  .picture {\n    width: min(100%, (100dvh - 82px) * var(--frame-ratio));\n  }\n  #controls {\n    grid-column: 1;\n    gap: 4px;\n  }\n  #transcript {\n    grid-row: 1 / span 2;\n    grid-column: 2;\n    align-self: start;\n    margin: 0;\n    min-width: 0;\n  }\n  #window,\n  body:not(.vertical) #window {\n    font-size: clamp(18px, 2.7vw, 26px);\n    height: 7.44em;\n  }\n  .section-head,\n  #read {\n    font-size: 13px;\n  }\n}\n@media (max-height: 510px) and (orientation: portrait) {\n  body {\n    padding-block: 10px;\n  }\n  .picture {\n    width: min(100%, (100dvh - 212px) * var(--frame-ratio));\n  }\n  #window,\n  body:not(.vertical) #window {\n    height: 3.72em;\n    font-size: 19px;\n  }\n}\n\u003c/style>\n  \n  \n\u003c/head>\n\u003cbody class=\"bg-white text-neutral-950 antialiased\">\n  \u003cmain>\n    \u003ch1 class=\"sr-only\">Typing replay\u003c/h1>\n    \u003cdiv class=\"picture relative overflow-hidden\">\n      \u003cvideo id=\"film\" class=\"block w-full\"\n        aria-label=\"Your typing video\" autoplay muted playsinline preload=\"auto\"\n        src=\"assets/keyboard.mp4\">\u003c/video>\n      \u003csvg id=\"markers\" class=\"absolute inset-0 size-full pointer-events-none\"\n        aria-hidden=\"true\">\u003c/svg>\n      \u003cp id=\"problem\" class=\"absolute inset-0 text-pretty\" role=\"alert\" hidden>\u003c/p>\n    \u003c/div>\n\n    \u003cdiv id=\"controls\" class=\"flex items-center gap-2 sm:gap-3\" role=\"group\" aria-label=\"Video playback\">\n      \u003cbutton class=\"control\" id=\"play\" aria-label=\"Play\">\n        \u003csvg class=\"size-5\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\">\n          \u003cpath id=\"playIcon\" d=\"M5.5 4.8c0-1.8 1.4-2.6 3-1.7l12 7.2c1.4.8 1.4 2.6 0 3.4l-12 7.2c-1.6.9-3 .1-3-1.7Z\"/>\n        \u003c/svg>\n      \u003c/button>\n      \u003cdiv class=\"scrub relative flex-1\">\n        \u003cdiv class=\"rail\" aria-hidden=\"true\">\u003cspan id=\"elapsed\">\u003c/span>\u003c/div>\n        \u003cinput id=\"seek\" class=\"absolute inset-0 size-full\" type=\"range\" step=\"1\"\n          value=\"0\" min=\"0\" max=\"1\" aria-label=\"Video position\">\n      \u003c/div>\n      \u003cspan class=\"time tabular-nums whitespace-nowrap\" aria-hidden=\"true\">\n        \u003cspan id=\"now\">0:00\u003c/span>\u003cspan class=\"divider\">/\u003c/span>\u003cspan id=\"total\">0:00\u003c/span>\n      \u003c/span>\n      \u003cdiv class=\"select speed\">\n        \u003cspan id=\"rateText\" aria-hidden=\"true\">1\u00d7\u003c/span>\n        \u003cselect id=\"rate\" aria-label=\"Playback speed\">\n          \u003coption value=\"0.25\">0.25\u00d7\u003c/option>\u003coption value=\"0.5\">0.5\u00d7\u003c/option>\n          \u003coption value=\"0.75\">0.75\u00d7\u003c/option>\u003coption value=\"1\" selected>1\u00d7\u003c/option>\u003coption value=\"1.5\">1.5\u00d7\u003c/option>\n        \u003c/select>\n      \u003c/div>\n      \u003cbutton class=\"control\" id=\"sound\" aria-label=\"Unmute\">\n        \u003csvg class=\"size-5\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\">\n          \u003cpath d=\"M2 9a1.5 1.5 0 0 1 1.5-1.5H7L12 3a1.2 1.2 0 0 1 2 .9v16.2a1.2 1.2 0 0 1-2 .9l-5-4.5H3.5A1.5 1.5 0 0 1 2 15Z\"/>\n          \u003cpath id=\"soundIcon\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" d=\"m17 9.5 5 5m0-5-5 5\"/>\n        \u003c/svg>\n      \u003c/button>\n    \u003c/div>\n\n    \u003csection id=\"transcript\" aria-label=\"Typing text\">\n      \u003cdiv class=\"section-head flex items-center justify-between\">\n        \u003cdiv class=\"select version\" id=\"picker\">\n          \u003cspan id=\"versionText\">Estimated text\u003c/span>\n          \u003csvg class=\"size-3\" aria-hidden=\"true\" viewBox=\"0 0 12 12\" fill=\"none\">\n            \u003cpath d=\"m2 4.5 4 4 4-4\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n          \u003c/svg>\n          \u003cselect id=\"version\" aria-label=\"Text version\">\n            \u003coption value=\"text\">Estimated text\u003c/option>\n            \u003coption value=\"guess\">Raw key guesses\u003c/option>\n          \u003c/select>\n        \u003c/div>\n        \u003cdiv class=\"actions flex items-center gap-4\">\n          \n          \u003cbutton id=\"read\" class=\"flex items-center gap-1.5\" aria-label=\"Full text\" aria-haspopup=\"dialog\">\n            Full text\n            \u003csvg class=\"size-3.5\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n              \u003cpath d=\"M9.6 2.6H14V7m0-4.4L9 7.6M2 9v4.4h4.4m-4.4 0 5-5\"/>\n            \u003c/svg>\n          \u003c/button>\n        \u003c/div>\n      \u003c/div>\n      \u003cp id=\"empty\" hidden>No characters were marked.\u003c/p>\n      \u003cdiv id=\"window\">\u003cdiv id=\"words\">\u003c/div>\u003c/div>\n    \u003c/section>\n    \u003cnoscript>Turn on JavaScript in this browser to replay the fingertip tracking.\u003c/noscript>\n  \u003c/main>\n\n  \u003cdialog id=\"full\" aria-labelledby=\"fullTitle\">\n    \u003cdiv class=\"flex items-center justify-between gap-4\">\n      \u003ch2 id=\"fullTitle\" class=\"text-xl font-semibold text-balance\">Estimated text\u003c/h2>\n      \u003cform method=\"dialog\">\n        \u003cbutton class=\"control\" id=\"close\" aria-label=\"Close\" autofocus>\n          \u003csvg class=\"size-4\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\">\n            \u003cpath d=\"M3 3l10 10M13 3 3 13\"/>\n          \u003c/svg>\n        \u003c/button>\n      \u003c/form>\n    \u003c/div>\n    \u003cp id=\"explain\" class=\"text-pretty\">\u003c/p>\n    \u003cdiv id=\"passages\" aria-label=\"Play from a paragraph\">\u003c/div>\n  \u003c/dialog>\n\u003cscript>window.TYPING_REPLAY=__REPLAY_DATA__;\u003c/script>\n\u003cscript>window.startTypingReplay = function startTypingReplay(data) {\n  'use strict';\n  const byId = (id) => document.getElementById(id);\n  const video = byId('film');\n  const seek = byId('seek');\n  const play = byId('play');\n  const sound = byId('sound');\n  const rate = byId('rate');\n  const version = byId('version');\n  const markers = byId('markers');\n  const words = byId('words');\n  const box = byId('window');\n  const dialog = byId('full');\n\n  function showProblem(message) {\n    byId('problem').hidden = false;\n    byId('problem').textContent = message;\n    video.pause();\n    for (const control of byId('controls').querySelectorAll('button, select, input')) {\n      control.disabled = true;\n    }\n  }\n\n  startTypingReplay.dispose?.();\n  const controller = new AbortController();\n  function on(node, type, callback) {\n    node.addEventListener(type, callback, { signal: controller.signal });\n  }\n  startTypingReplay.dispose = () => controller.abort();\n  if (!data || !data.times?.length || !(data.width > 0 && data.height > 0)) {\n    showProblem('Rebuild the replay and keep the assets folder next to this page.');\n    box.hidden = byId('read').hidden = byId('picker').hidden = true;\n    return;\n  }\n\n  byId('problem').hidden = true;\n  byId('picker').hidden = false;\n  for (const control of byId('controls').querySelectorAll('button, select, input')) {\n    control.disabled = false;\n  }\n  version.value = 'text';\n  words.replaceChildren();\n  const { width, height, times, tips = [], supplied } = data;\n  const shape = width / height;\n  document.documentElement.style.setProperty('--frame-ratio', shape);\n  document.body.classList.toggle('vertical', shape \u003c 0.95);\n  markers.setAttribute('viewBox', '0 0 ' + width + ' ' + height);\n  const duration = data.duration || times.at(-1);\n  const reviewedName = supplied ? 'Provided text' : 'Estimated text';\n  version.options[0].text = reviewedName;\n  byId('versionText').textContent = reviewedName;\n\n  function normalize(event) {\n    const special = { return: '\\n', shift: '', space: ' ' };\n    const fallback = Object.hasOwn(special, event.kind) ? special[event.kind] : undefined;\n    const text = event.text ?? fallback ?? event.guess ?? '';\n    const guess = event.guess || fallback || (text.trim() ? '\u00b7' : text);\n    return { ...event, text, guess };\n  }\n  const events = (data.events || []).map(normalize);\n  const eventTimes = events.map((e) => e.t);\n  const hasText = (mode) => events.some((e) => /[^\\s\u00b7]/u.test(e[mode]));\n  const hasReviewed = hasText('text');\n  const hasGuesses = hasText('guess');\n  const hasContent = hasReviewed || hasGuesses;\n  const canCompare = hasReviewed && events.some((e) => e.text !== e.guess);\n  if (!hasReviewed && hasGuesses) {\n    version.value = 'guess';\n    byId('versionText').textContent = 'Raw key guesses';\n  }\n  byId('picker').classList.toggle('single', !canCompare);\n  version.hidden = !canCompare;\n  box.hidden = byId('read').hidden = !hasContent;\n  byId('empty').hidden = hasContent;\n  if (!hasContent) byId('versionText').textContent = 'No text yet';\n\n  function lastAt(sequence, t) {\n    let low = 0,\n      high = sequence.length;\n    while (low \u003c high) {\n      const mid = (low + high) >>> 1;\n      if (sequence[mid] \u003c= t + 0.000001) low = mid + 1;\n      else high = mid;\n    }\n    return low - 1;\n  }\n\n  function clock(seconds) {\n    const whole = Math.floor(Math.max(0, seconds));\n    return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');\n  }\n\n  function element(type, attributes = {}) {\n    const node = document.createElementNS('http://www.w3.org/2000/svg', type);\n    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);\n    return node;\n  }\n\n  // Start with the closest measured point at the tap, then follow nearby\n  // detections just long enough to read the letter. Stop on occlusion.\n  function activeTip(target, event, frame) {\n    let [x, y, keyWidth = width / 20] = target;\n    const start = Math.max(0, lastAt(times, event.t));\n    let selected = -1;\n    for (let f = start; f \u003c= frame; f++) {\n      selected = -1;\n      let limit = keyWidth * (f === start ? 0.6 : 0.8);\n      for (const [i, [u, v]] of (tips[f] || []).entries()) {\n        const distance = Math.hypot(u - x, v - y);\n        if (distance \u003c limit) {\n          limit = distance;\n          selected = i;\n        }\n      }\n      if (selected === -1 && f === start && f \u003c frame) continue;\n      if (selected === -1) break;\n      [x, y] = tips[f][selected];\n    }\n    return selected;\n  }\n\n  let markerScale = 1;\n  function drawFingers(t, frame, current) {\n    const event = events[current];\n    const target =\n      event && t - event.t \u003c 0.15\n        ? version.value === 'guess' && 'rawTarget' in event\n          ? event.rawTarget\n          : event.target\n        : null;\n    const points = tips[frame] || [];\n    const highlight = target ? activeTip(target, event, frame) : -1;\n    const group = document.createDocumentFragment();\n    let focus;\n    for (const [i, [x, y]] of points.entries()) {\n      const dot = element('g', {\n        transform: 'translate(' + x + ' ' + y + ') scale(' + markerScale + ')',\n      });\n      if (i === highlight) {\n        dot.setAttribute('class', 'active');\n        const label = element('text', { y: 13 });\n        const glyph = event[version.value].trim().toUpperCase();\n        if (Array.from(glyph).length === 1) label.textContent = glyph;\n        dot.append(element('circle', { r: 34 }), label);\n        focus = dot;\n      } else {\n        dot.append(\n          element('circle', { class: 'orbit', r: 15 }),\n          element('circle', { class: 'tip', r: 6.8 }),\n        );\n        group.append(dot);\n      }\n    }\n    if (focus) {\n      group.append(focus);\n    } else if (target) {\n      // A manually marked location is not a tracked finger.\n      group.append(\n        element('circle', {\n          class: 'contact',\n          cx: target[0],\n          cy: target[1],\n          r: 24 * markerScale,\n        }),\n      );\n    }\n    markers.replaceChildren(group);\n  }\n\n  function appendText(parent, entries) {\n    const fragment = document.createDocumentFragment();\n    let plain = '';\n    for (const e of entries) {\n      const char = e[version.value];\n      const uncertain = version.value === 'guess' && (e.close || char === '\u00b7');\n      if (e.text === e.guess && !uncertain) {\n        plain += char;\n      } else {\n        const edit = document.createElement('span');\n        edit.textContent = char;\n        if (uncertain) edit.classList.add('uncertain');\n        if (e.text !== e.guess) {\n          edit.classList.add('amended');\n          edit.title = 'Key guess \u201c' + e.guess + '\u201d \u00b7 ' + reviewedName + ' \u201c' + e.text + '\u201d';\n        }\n        fragment.append(plain, edit);\n        plain = '';\n      }\n    }\n    fragment.append(plain);\n    parent.append(fragment);\n  }\n\n  function paragraphs(last) {\n    const lines = [[]];\n    for (let i = 0; i \u003c= last; i++) {\n      const event = events[i];\n      if (event.kind === 'return' || event[version.value] === '\\n') {\n        if (lines.at(-1).length) lines.push([]);\n      } else if (event[version.value]) {\n        lines.at(-1).push(event);\n      }\n    }\n    return lines;\n  }\n\n  function drawWords(last) {\n    const lines = paragraphs(last);\n    const line = lines.pop();\n    const past = document.createElement('span');\n    past.className = 'past';\n    for (const entries of lines) {\n      appendText(past, entries);\n      past.append('\\n');\n    }\n    words.classList.toggle('raw', version.value === 'guess');\n    words.replaceChildren(past);\n    appendText(words, line);\n    box.scrollTop = box.scrollHeight;\n  }\n\n  let previousFrame = -1;\n  let previousKey = -2;\n  let previousMode;\n  function render(t) {\n    const frame = Math.max(0, lastAt(times, t));\n    const last = lastAt(eventTimes, t);\n    const changed = last !== previousKey || previousMode !== version.value;\n    if (frame !== previousFrame || changed) drawFingers(t, frame, last);\n    if (changed && hasContent) drawWords(last);\n    previousMode = version.value;\n    previousFrame = frame;\n    previousKey = last;\n    document.body.classList.toggle('done', video.ended);\n    const end = video.duration || duration;\n    const position = Math.min(t, end);\n    seek.value = t >= end ? times.length : frame;\n    byId('elapsed').style.transform = 'scaleX(' + position / end + ')';\n    const label = clock(video.ended ? Math.round(end) : t);\n    byId('now').textContent = label;\n    seek.setAttribute('aria-valuetext', label + ' of ' + clock(Math.round(end)));\n  }\n\n  function togglePlayback() {\n    if (video.paused) {\n      if (video.ended) seekTo(0);\n      video.play().catch(updateTransport);\n    } else video.pause();\n  }\n\n  const playPath = (byId('playIcon').dataset.start ??= byId('playIcon').getAttribute('d'));\n  const mutePath = (byId('soundIcon').dataset.start ??= byId('soundIcon').getAttribute('d'));\n  const pausePath =\n    'M5 5a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zm9 0a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2z';\n  const replayPath =\n    'M13 3a9 9 0 1 1-8.8 11h2.6a6.5 6.5 0 1 0 1.7-6.6L12 11H3V2l3.7 3.6A9 9 0 0 1 13 3Z';\n\n  function updateTransport() {\n    play.setAttribute('aria-label', video.ended ? 'Replay' : video.paused ? 'Play' : 'Pause');\n    byId('playIcon').setAttribute('d', video.ended ? replayPath : video.paused ? playPath : pausePath);\n    sound.setAttribute('aria-label', video.muted ? 'Unmute' : 'Mute');\n    byId('soundIcon').setAttribute(\n      'd',\n      video.muted ? mutePath : 'M17 8.5a5 5 0 0 1 0 7M20 5.5a9.5 9.5 0 0 1 0 13',\n    );\n  }\n\n  function seekTo(t) {\n    video.currentTime = t;\n    render(t);\n  }\n\n  on(play, 'click', togglePlayback);\n  on(video, 'click', togglePlayback);\n  on(sound, 'click', () => {\n    video.muted = !video.muted;\n  });\n  on(seek, 'input', () => seekTo(times[Number(seek.value)] ?? video.duration));\n  on(rate, 'change', () => {\n    video.playbackRate = Number(rate.value);\n    byId('rateText').textContent = rate.selectedOptions[0].text;\n  });\n  on(version, 'change', () => {\n    byId('versionText').textContent = version.selectedOptions[0].text;\n    render(video.currentTime);\n  });\n\n  let resume = false;\n  on(byId('read'), 'click', () => {\n    resume = !video.paused;\n    video.pause();\n    byId('fullTitle').textContent = version.selectedOptions[0].text;\n    const guide = supplied\n      ? 'The provided text comes from your input. It does not verify the guesses.'\n      : 'Key guesses use visible contacts and may be wrong.';\n    const details = canCompare\n      ? ' Dotted underlines show differences. A middle dot means the key is unknown.'\n      : '';\n    byId('explain').textContent = guide + details + ' Select a passage to play it.';\n    const list = byId('passages');\n    list.replaceChildren();\n    for (const entries of paragraphs(events.length - 1)) {\n      if (!entries.length) continue;\n      const start = entries[0].t;\n      const button = document.createElement('button');\n      const time = document.createElement('time');\n      const phrase = document.createElement('span');\n      time.textContent = clock(start);\n      appendText(phrase, entries);\n      button.append(time, phrase);\n      button.addEventListener('click', () => {\n        resume = false;\n        dialog.close();\n        seekTo(Math.max(0, start - 0.18));\n        video.play().catch(updateTransport);\n      });\n      list.append(button);\n    }\n    dialog.showModal();\n  });\n\n  on(dialog, 'close', () => {\n    if (resume) video.play().catch(updateTransport);\n    resume = false;\n  });\n  on(dialog, 'click', (event) => {\n    if (event.target !== dialog) return;\n    const rect = dialog.getBoundingClientRect();\n    if (\n      event.clientX \u003c rect.left ||\n      event.clientX > rect.right ||\n      event.clientY \u003c rect.top ||\n      event.clientY > rect.bottom\n    )\n      dialog.close();\n  });\n\n  function metadata() {\n    seek.max = times.length;\n    byId('total').textContent = clock(Math.round(video.duration || duration));\n  }\n  function fileError() {\n    showProblem('The embedded video could not be played. Try a browser that supports this video format.');\n  }\n  on(video, 'error', fileError);\n  if (video.error) fileError();\n  metadata();\n  on(video, 'loadedmetadata', metadata);\n  for (const name of ['play', 'pause', 'ended', 'volumechange']) on(video, name, updateTransport);\n  for (const name of ['pause', 'ended', 'seeked', 'loadeddata']) {\n    on(video, name, () => render(video.currentTime));\n  }\n  const observer = new ResizeObserver(() => {\n    const displayed = Math.max(1, markers.getBoundingClientRect().width);\n    const radius = Math.min(17, Math.max(10, displayed * 0.018));\n    markerScale = ((radius / 34) * width) / displayed;\n    previousFrame = -1;\n    render(video.currentTime);\n    box.scrollTop = box.scrollHeight;\n  });\n  observer.observe(video);\n  controller.signal.addEventListener('abort', () => observer.disconnect());\n\n  if (video.requestVideoFrameCallback) {\n    function onFrame(_, meta) {\n      if (controller.signal.aborted) return;\n      if (!video.paused && !video.seeking) render(meta.mediaTime);\n      video.requestVideoFrameCallback(onFrame);\n    }\n    video.requestVideoFrameCallback(onFrame);\n  } else {\n    function tick() {\n      if (controller.signal.aborted || video.paused) return;\n      render(video.currentTime);\n      requestAnimationFrame(tick);\n    }\n    on(video, 'playing', tick);\n  }\n  updateTransport();\n  render(video.currentTime);\n};\n\nif (!new URLSearchParams(location.search).has('preview')) {\n  window.startTypingReplay(window.TYPING_REPLAY);\n} else {\n  document.getElementById('film').pause();\n}\n\u003c/script>\n\u003c/body>\n\u003c/html>\n";
+// Local practice clips only. Audio suggests timestamps, never characters.
+(() => {
+  'use strict';
+
+  function waitFor(video, name, signal) {
+    signal?.throwIfAborted();
+    return new Promise((resolve, reject) => {
+      const group = new AbortController();
+      const options = { signal: group.signal };
+      const finish = (error) => {
+        group.abort();
+        if (error) reject(error);
+        else resolve();
+      };
+      video.addEventListener(name, () => finish(), options);
+      video.addEventListener(
+        'error',
+        () => finish(new Error('This video could not be read. Try an H.264 MP4.')),
+        options,
+      );
+      signal?.addEventListener('abort', () => finish(signal.reason), options);
+    });
+  }
+
+  // Decoding is browser-owned. Stop waiting immediately if the file changes.
+  async function interruptible(work, signal) {
+    if (!signal) return work;
+    const stop = new AbortController();
+    const aborted = new Promise((_, reject) => {
+      signal.addEventListener('abort', () => reject(signal.reason), { signal: stop.signal });
+    });
+    try {
+      return await Promise.race([work, aborted]);
+    } finally {
+      stop.abort();
+    }
+  }
+
+  async function findTaps(file, duration, signal) {
+    const rate = 24000;
+    const context = new OfflineAudioContext(1, 1, rate);
+    const bytes = await file.arrayBuffer();
+    signal?.throwIfAborted();
+    let audio;
+    try {
+      audio = await context.decodeAudioData(bytes);
+    } catch (error) {
+      // Browsers report a video without a decodable audio track as an error.
+      if (error.name === 'EncodingError' || error.name === 'NotSupportedError') return [];
+      throw error;
+    }
+    signal?.throwIfAborted();
+    const block = rate / 1000;
+    const level = new Float32Array(Math.floor(audio.length / block));
+    for (let ch = 0; ch < audio.numberOfChannels; ++ch) {
+      const sound = audio.getChannelData(ch);
+      let previous = 0;
+      for (let i = 0; i < level.length; ++i) {
+        let power = 0;
+        for (let j = i * block; j < (i + 1) * block; ++j) {
+          const slope = sound[j] - previous;
+          power += slope * slope;
+          previous = sound[j];
+        }
+        level[i] = Math.max(level[i], Math.sqrt(power / block));
+      }
+    }
+    // Keep strong local attacks above the surrounding median. A second peak
+    // within 55 ms usually belongs to the same impact.
+    const peaks = [];
+    for (let i = 1; i < level.length - 1 && i < duration * 1000; ++i) {
+      if (i % 30000 === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        signal?.throwIfAborted();
+      }
+      if (level[i] < 0.0006 || level[i] <= level[i - 1] || level[i] < level[i + 1]) continue;
+      const nearby = level.slice(Math.max(0, i - 40), i + 41).sort();
+      if (level[i] <= 3.5 * nearby[Math.floor(nearby.length / 2)]) continue;
+      const last = peaks.at(-1);
+      if (last === undefined || i - last >= 55) peaks.push(i);
+      else if (level[i] > level[last]) peaks[peaks.length - 1] = i;
+    }
+    return peaks.map((i) => i / 1000);
+  }
+
+  async function visibleChanges(video, taps, progress, signal) {
+    const scale = 192 / Math.max(video.videoWidth, video.videoHeight);
+    const canvas = document.createElement('canvas');
+    const width = (canvas.width = Math.max(1, Math.round(video.videoWidth * scale)));
+    const height = (canvas.height = Math.max(1, Math.round(video.videoHeight * scale)));
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const samples = Array(taps.length);
+    // Seek in chronological order even when two measurement windows overlap.
+    const frames = taps.flatMap((t, i) => [
+      [t - 0.075, i],
+      [t + 0.015, i],
+    ]);
+    frames.sort((a, b) => a[0] - b[0]);
+    let done = 0;
+    for (const [offset, i] of frames) {
+      const t = Math.max(0, Math.min(offset, video.duration - 0.0001));
+      if (Math.abs(t - video.currentTime) > 0.00001) {
+        const ready = waitFor(video, 'seeked', signal);
+        video.currentTime = t;
+        await ready;
+      }
+      ctx.drawImage(video, 0, 0, width, height);
+      const rgba = ctx.getImageData(0, 0, width, height).data;
+      const before = samples[i];
+      const pixels = before || new Uint8Array(width * height);
+      for (let j = 0; j < pixels.length; ++j) {
+        const k = 4 * j;
+        const y = (77 * rgba[k] + 150 * rgba[k + 1] + 29 * rgba[k + 2] + 128) >> 8;
+        pixels[j] = Math.abs(y - pixels[j]);
+      }
+      samples[i] = before ? btoa(String.fromCharCode(...pixels)) : pixels;
+      progress(0.25 + (0.74 * ++done) / frames.length);
+    }
+    return { width, height, samples };
+  }
+
+  window.preparePracticeVideo = async function (file, { onProgress, signal } = {}) {
+    const progress = (fraction) => {
+      onProgress?.(fraction);
+      signal?.throwIfAborted();
+    };
+    signal?.throwIfAborted();
+    if (!(file instanceof File)) throw new TypeError('Choose a local video file.');
+    progress(0);
+    const video = document.createElement('video');
+    const url = URL.createObjectURL(file);
+    try {
+      video.preload = 'auto';
+      video.muted = true;
+      video.playsInline = true;
+      const ready = waitFor(video, 'loadeddata', signal);
+      video.src = url;
+      await ready;
+      const { videoWidth: width, videoHeight: height, duration } = video;
+      if (!width || !height || !Number.isFinite(duration) || duration <= 0) {
+        throw new Error('Choose a video with a picture and a known duration.');
+      }
+      progress(0.05);
+      const taps =
+        video.audioTracks?.length === 0
+          ? []
+          : await interruptible(findTaps(file, duration, signal), signal);
+      progress(0.25);
+      const activity = await visibleChanges(video, taps, progress, signal);
+      // HTML video provides no source frame index. Use a uniform seek grid
+      // without changing playback speed or re-encoding the original file.
+      const times = Array.from({ length: Math.ceil(duration * 30) }, (_, i) => i / 30);
+      const tips = times.map(() => []);
+      progress(1);
+      return { width, height, duration, times, tips, taps, activity };
+    } finally {
+      video.removeAttribute('src');
+      video.load();
+      URL.revokeObjectURL(url);
+    }
+  };
+})();
+
+// Optional local processing. Nothing is fetched until the user starts tracking.
+(() => {
+  'use strict';
+
+  const cdn = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/';
+  const model =
+    'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+  // Subresource integrity checks against the published runtime and model.
+  const assets = [
+    [cdn + 'vision_bundle.mjs', 'sha256-hBJD+ubodaq8FO4VeO24yj63GKqikUaF3tua0Zil5D4='],
+    [cdn + 'wasm/vision_wasm_internal.js', 'sha256-Z7StZ5RJcSs3EfKXmlgPiTmA4F5szsdMiRSQlDh+2LQ='],
+    [cdn + 'wasm/vision_wasm_internal.wasm', 'sha256-GaUhI/EwEbwQZVbVxA9d7aki4BIg67msypsscpK9ASI='],
+    [model, 'sha256-+8KjAIDDxVcJO13fwzRpgTLrNBBEzO4yLM+LzzYHzeE='],
+  ];
+
+  // The worker only receives verified bytes and image bitmaps. Terminating it
+  // releases the detector and its WebAssembly memory even during cancellation.
+  function detectorWorker() {
+    let detector;
+    self.onmessage = async ({ data }) => {
+      try {
+        if (data.bundle) {
+          const script = (bytes) =>
+            'data:text/javascript,' + encodeURIComponent(new TextDecoder().decode(bytes));
+          const bundle = script(data.bundle);
+          const wasmLoaderPath = script(data.loader);
+          const { HandLandmarker } = await import(bundle);
+          // Use the verified binary directly. File URLs in WebKit can reject
+          // a second fetch of a worker-created blob with an opaque origin.
+          const compiled = await WebAssembly.compile(data.wasm);
+          self.Module = {
+            instantiateWasm(imports, receive) {
+              const instance = new WebAssembly.Instance(compiled, imports);
+              receive(instance, compiled);
+              return instance.exports;
+            },
+          };
+          detector = await HandLandmarker.createFromOptions(
+            { wasmLoaderPath, wasmBinaryPath: '' },
+            {
+              baseOptions: { modelAssetBuffer: new Uint8Array(data.weights) },
+              runningMode: 'VIDEO',
+              numHands: 2,
+            },
+          );
+          self.postMessage({ ready: true });
+          return;
+        }
+        const result = detector.detectForVideo(data.image, data.timestamp);
+        const points = result.landmarks.flatMap((hand) => [4, 8, 12, 16, 20].map((i) => hand[i]));
+        self.postMessage({ points: points.map(({ x, y }) => [x, y]) });
+      } catch (error) {
+        self.postMessage({ error: error.message || 'Could not run the hand detector.' });
+      } finally {
+        data.image?.close();
+      }
+    };
+  }
+
+  function waitFor(target, event, signal) {
+    signal.throwIfAborted();
+    return new Promise((resolve, reject) => {
+      const listeners = new AbortController();
+      const options = { signal: listeners.signal };
+      const finish = (callback, value) => {
+        listeners.abort();
+        clearTimeout(timeout);
+        callback(value);
+      };
+      const timeout = setTimeout(
+        () => finish(reject, new Error('Tracking timed out. Try a shorter clip.')),
+        60000,
+      );
+      signal.addEventListener('abort', () => finish(reject, signal.reason), options);
+      target.addEventListener(
+        'error',
+        () =>
+          finish(
+            reject,
+            new Error(
+              event === 'message'
+                ? 'Could not start the hand detector.'
+                : 'This browser cannot read the selected video.',
+            ),
+          ),
+        options,
+      );
+      target.addEventListener(
+        event,
+        (e) => {
+          if (e.data?.error) finish(reject, new Error(e.data.error));
+          else finish(resolve, e.data);
+        },
+        options,
+      );
+    });
+  }
+
+  window.trackPracticeHands = async function (file, data, { onProgress = () => {}, signal } = {}) {
+    signal?.throwIfAborted();
+    if (!(file instanceof File) || !file.size || !(data.width > 0 && data.height > 0)) {
+      throw new Error('Choose a local video before tracking.');
+    }
+    const stop = new AbortController();
+    const cancel = () => stop.abort(signal.reason);
+    signal?.addEventListener('abort', cancel, { once: true });
+    const urls = [];
+    function local(blob) {
+      const url = URL.createObjectURL(blob);
+      urls.push(url);
+      return url;
+    }
+    let worker;
+    const video = document.createElement('video');
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    try {
+      onProgress(0);
+      const loaded = waitFor(video, 'loadeddata', stop.signal);
+      video.src = local(file);
+      await loaded;
+      if (!Number.isFinite(video.duration) || video.duration <= 0)
+        throw new Error('Check the video duration.');
+
+      const samples = data.times?.length
+        ? data.times
+        : Array.from({ length: Math.ceil(video.duration * 24) }, (_, i) => i / 24);
+      // MediaPipe timestamps must strictly increase in whole milliseconds.
+      const times = [];
+      for (const t of samples) {
+        if (
+          Number.isFinite(t) &&
+          t >= 0 &&
+          t < video.duration &&
+          Math.round(t * 1000) > Math.round((times.at(-1) ?? -1) * 1000)
+        ) {
+          times.push(t);
+        }
+      }
+      if (!times.length) throw new Error('No video frames were available to track.');
+
+      const [module, loader, wasm, weights] = await Promise.all(
+        assets.map(async ([url, integrity]) => {
+          const response = await fetch(url, {
+            signal: stop.signal,
+            integrity,
+            referrerPolicy: 'no-referrer',
+            credentials: 'omit',
+          });
+          if (!response.ok) throw new Error('Could not download the optional hand detector.');
+          return response.arrayBuffer();
+        }),
+      );
+      stop.signal.throwIfAborted();
+      const script = (bytes) => local(new Blob([bytes], { type: 'text/javascript' }));
+      worker = new Worker(script('(' + detectorWorker.toString() + ')()'));
+      const request = (payload, transfer) => {
+        stop.signal.throwIfAborted();
+        worker.postMessage(payload, transfer);
+        return waitFor(worker, 'message', stop.signal);
+      };
+      await request({ bundle: module, loader, wasm, weights }, [module, loader, wasm, weights]);
+      onProgress(0.1);
+
+      // Seek by clip time rather than wall time. Slower devices still process
+      // each selected frame, and video playback remains under the user's control.
+      const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+      canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+      const context = canvas.getContext('2d');
+      const tips = [];
+      for (const t of times) {
+        stop.signal.throwIfAborted();
+        if (video.currentTime !== t) {
+          const sought = waitFor(video, 'seeked', stop.signal);
+          video.currentTime = t;
+          await sought;
+        }
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const image = await createImageBitmap(canvas);
+        if (stop.signal.aborted) {
+          image.close();
+          throw stop.signal.reason;
+        }
+        const { points } = await request({ image, timestamp: Math.round(t * 1000) }, [image]);
+        tips.push(
+          points
+            .filter(([x, y]) => x >= 0 && x < 1 && y >= 0 && y < 1)
+            .map(([x, y]) => [x * data.width, y * data.height]),
+        );
+        onProgress(0.1 + 0.9 * (tips.length / times.length));
+      }
+      stop.signal.throwIfAborted();
+      return { times, tips };
+    } finally {
+      signal?.removeEventListener('abort', cancel);
+      stop.abort();
+      worker?.terminate();
+      video.removeAttribute('src');
+      video.load();
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    }
+  };
+})();
+
+(() => {
+  'use strict';
+  const get = (id) => document.getElementById(id);
+  const video = get('source');
+  const board = get('board');
+  const seek = get('seek');
+  const reference = get('reference');
+  const letters = get('key');
+  const order = 'qpzm';
+  const layout = {};
+  ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].forEach((row, y) => {
+    [...row].forEach((key, x) => {
+      layout[key] = [x + [0, 0.25, 0.75][y], y];
+    });
+  });
+  let clip, file, controller, handJob;
+  let anchors = [],
+    keys = [],
+    taps = [],
+    cursor = 0,
+    events = [];
+
+  function show(id) {
+    for (const panel of ['welcome', 'loading', 'editor', 'view']) get(panel).hidden = id !== panel;
+  }
+
+  function message(element, text) {
+    element.hidden = !text;
+    element.textContent = text;
+  }
+
+  // Solve the planar transform from four measured QWERTY centers.
+  function projection(points) {
+    const polygon = [points[0], points[1], points[3], points[2]];
+    const turns = polygon.map(([x, y], i) => {
+      const [u, v] = polygon[(i + 1) % 4],
+        [a, b] = polygon[(i + 2) % 4];
+      return (u - x) * (b - y) - (v - y) * (a - x);
+    });
+    if (turns.some((area) => Math.abs(area) < 1 || area * turns[0] <= 0)) return null;
+    const equations = [];
+    points.forEach(([u, v], i) => {
+      const [x, y] = layout[order[i]];
+      equations.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u], [0, 0, 0, x, y, 1, -v * x, -v * y, v]);
+    });
+    for (let i = 0; i < 8; i++) {
+      let best = i;
+      for (let k = i + 1; k < 8; k++)
+        if (Math.abs(equations[k][i]) > Math.abs(equations[best][i])) best = k;
+      [equations[i], equations[best]] = [equations[best], equations[i]];
+      const divisor = equations[i][i];
+      if (Math.abs(divisor) < 1e-8) return null;
+      equations[i] = equations[i].map((n) => n / divisor);
+      for (let j = 0; j < 8; j++) {
+        if (j === i) continue;
+        const multiple = equations[j][i];
+        equations[j] = equations[j].map((n, k) => n - multiple * equations[i][k]);
+      }
+    }
+    const [a, b, c, d, e, f, g, h] = equations.map((row) => row[8]);
+    return (x, y) => [
+      (a * x + b * y + c) / (g * x + h * y + 1),
+      (d * x + e * y + f) / (g * x + h * y + 1),
+    ];
+  }
+
+  function keyMap() {
+    if (anchors.length !== 4) return [];
+    const project = projection(anchors);
+    if (!project) return [];
+    const result = [];
+    for (const [key, [x, y]] of Object.entries(layout)) {
+      const [u, v] = project(x, y);
+      const [nx, ny] = project(x + 0.5, y);
+      const width = 2 * Math.hypot(nx - u, ny - v);
+      if (!(u >= 0 && v >= 0 && u < clip.width && v < clip.height && width > 1)) return [];
+      const samples = [];
+      for (let row = -2; row <= 2; row++)
+        for (let col = -2; col <= 2; col++) {
+          const [px, py] = project(x + col * 0.16, y + row * 0.16);
+          if (clip.activity?.width) {
+            const sx = Math.floor((px * clip.activity.width) / clip.width);
+            const sy = Math.floor((py * clip.activity.height) / clip.height);
+            if (sx >= 0 && sx < clip.activity.width && sy >= 0 && sy < clip.activity.height) {
+              samples.push(sy * clip.activity.width + sx);
+            }
+          }
+        }
+      result.push({ key, target: [u, v, width], samples });
+    }
+    return result;
+  }
+
+  function frameAt(t) {
+    let lo = 0,
+      hi = clip.times.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (clip.times[mid] <= t) lo = mid + 1;
+      else hi = mid;
+    }
+    return Math.max(0, lo - 1);
+  }
+
+  // Timing comes from the sound. Only visible motion and optional local
+  // fingertip estimates vote on a letter. Leave unsupported taps unknown.
+  function estimate(tap) {
+    tap.guess = '·';
+    tap.rawTarget = null;
+    tap.close = true;
+    if (!keys.length) return;
+    const encoded = clip.activity?.samples?.[tap.sample];
+    const changes = encoded ? atob(encoded) : '';
+    const frame = frameAt(tap.t + 0.035);
+    const tips = clip.tips[frame] || [];
+    const scores = keys
+      .map((item) => {
+        const [x, y, w] = item.target;
+        let motion = 0,
+          position = 0;
+        if (changes && item.samples.length) {
+          for (const i of item.samples) motion += changes.charCodeAt(i);
+          motion = Math.min(1, motion / (65 * item.samples.length));
+        }
+        for (const [u, v] of tips) {
+          position = Math.max(position, Math.exp(-((u - x) ** 2 + (v - y) ** 2) / (0.4 * w * w)));
+        }
+        return { item, score: motion * (0.75 + 0.25 * position) + 0.55 * position };
+      })
+      .sort((a, b) => b.score - a.score);
+    const [top, second] = scores;
+    if (top.score < 0.105 || top.score - second.score < 0.008) return;
+    tap.guess = top.item.key;
+    tap.rawTarget = top.item.target;
+    tap.close = top.score - second.score < 0.11;
+  }
+
+  function drawBoard() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const radius = clip.width / 58;
+    const group = document.createDocumentFragment();
+    function marker(x, y, label, active, r) {
+      const dot = document.createElementNS(ns, 'circle');
+      dot.setAttribute('cx', x);
+      dot.setAttribute('cy', y);
+      dot.setAttribute('r', r);
+      dot.setAttribute('fill', active ? '#007aff' : '#202027aa');
+      dot.setAttribute('stroke', 'white');
+      dot.setAttribute('stroke-width', Math.max(0.65, r * 0.1));
+      const text = document.createElementNS(ns, 'text');
+      text.setAttribute('x', x);
+      text.setAttribute('y', y + r * 0.36);
+      text.setAttribute('font-size', r * 1.12);
+      text.setAttribute('font-weight', '600');
+      text.setAttribute('fill', 'white');
+      text.setAttribute('text-anchor', 'middle');
+      text.textContent = label.toUpperCase();
+      group.append(dot, text);
+    }
+    const selected = taps[cursor];
+    if (keys.length) {
+      for (const {
+        key,
+        target: [x, y, w],
+      } of keys) {
+        const active = key === (selected?.edit || selected?.guess)?.toLowerCase();
+        marker(x, y, key, active, Math.min(radius * (active ? 1.4 : 1), w * 0.31));
+      }
+    } else {
+      anchors.forEach(([x, y], i) => marker(x, y, order[i], true, radius * 1.15));
+    }
+    board.replaceChildren(group);
+    [...get('steps').children].forEach((el, i) => {
+      el.classList.toggle('active', i === anchors.length);
+      el.classList.toggle('set', i < anchors.length);
+    });
+    board.style.cursor = keys.length ? 'pointer' : 'crosshair';
+    get('instruction').textContent = keys.length
+      ? 'Check that each dot sits on its letter. Select a dot to correct the current tap.'
+      : 'Pause on a clear frame. Select the center of each letter in order.';
+    message(
+      get('map-error'),
+      anchors.length === 4 && !keys.length
+        ? 'The letters do not form a keyboard. Reset and mark Q, P, Z and M in that order.'
+        : '',
+    );
+  }
+
+  function buildEvents() {
+    const input = Array.from(reference.value);
+    const guided = input.length > 0;
+    const total = guided ? input.length : taps.length;
+    // A supplied passage is an alignment aid, never evidence for a guess.
+    const output = [];
+    for (let i = 0; i < total; i++) {
+      const ratio = total > 1 ? i / (total - 1) : 0;
+      const pos = ratio * Math.max(0, taps.length - 1);
+      const index = Math.round(pos);
+      const tap = taps[index];
+      let t;
+      if (!tap || (taps.length === 1 && total > 1)) t = (clip.duration * (i + 0.5)) / total;
+      else if (!guided || total === taps.length) t = tap.t;
+      else {
+        const left = taps[Math.floor(pos)].t;
+        t = left + (taps[Math.ceil(pos)].t - left) * (pos - Math.floor(pos));
+      }
+      const sameCount = !guided || total === taps.length;
+      const guess = sameCount ? tap.guess : '·';
+      const text = guided ? input[i] : tap.edit || guess;
+      const target = keys.find((k) => k.key === text.toLowerCase())?.target || null;
+      output.push({
+        t,
+        kind: text === '\n' ? 'return' : text === ' ' ? 'space' : 'key',
+        text,
+        guess,
+        target,
+        rawTarget: sameCount ? tap.rawTarget : null,
+        close: !sameCount || tap.close,
+      });
+    }
+    return output;
+  }
+
+  function update() {
+    events = buildEvents();
+    const text = events.map((e) => e.text).join('');
+    const supplied = !!reference.value;
+    const usable = /[^\s·]/u.test(text);
+    const tap = taps[cursor];
+    get('count').textContent = tap ? cursor + 1 + ' of ' + taps.length : 'No taps';
+    get('result-label').textContent = supplied ? 'Provided text' : 'Estimated text';
+    const result = get('result');
+    if (supplied || !usable) {
+      result.textContent = usable ? text : '';
+    } else {
+      const group = document.createDocumentFragment();
+      for (const [i, event] of events.entries()) {
+        const btn = document.createElement('button');
+        btn.textContent = event.text;
+        const label =
+          event.text === ' '
+            ? 'Space'
+            : event.text === '\n'
+              ? 'Return'
+              : event.text === '·'
+                ? 'Unknown'
+                : event.text;
+        btn.title = label + ' at ' + event.t.toFixed(2) + 's';
+        btn.setAttribute('aria-label', btn.title);
+        btn.classList.toggle('chosen', i === cursor);
+        btn.classList.toggle('soft', event.close);
+        btn.classList.toggle('changed', event.text !== event.guess);
+        btn.onclick = () => selectTap(i);
+        group.append(btn);
+      }
+      result.replaceChildren(group);
+      const picked = result.children[cursor];
+      if (picked) {
+        const box = result.getBoundingClientRect(),
+          spot = picked.getBoundingClientRect();
+        if (spot.top < box.top) result.scrollTop += spot.top - box.top;
+        if (spot.bottom > box.bottom) result.scrollTop += spot.bottom - box.bottom;
+      }
+    }
+    const key = tap?.edit || tap?.guess || '';
+    letters.value = key === '·' ? '' : key === ' ' ? '␣' : key === '\n' ? '↵' : key;
+    letters.disabled = !tap || supplied;
+    get('prev').disabled = cursor <= 0;
+    get('next').disabled = cursor >= taps.length - 1;
+    get('space').disabled = get('enter').disabled = !tap || supplied;
+    get('remove').disabled = !tap;
+    get('preview').disabled = !usable;
+    get('save').disabled = !usable;
+    const hint = supplied
+      ? events.length === taps.length
+        ? 'One character per tap.'
+        : 'Different counts. Character timing is approximate.'
+      : !taps.length
+        ? 'No clear clicks found. Add taps or use your own text.'
+        : !keys.length
+          ? 'Mark Q, P, Z and M to estimate letters, or provide your own text.'
+          : 'Select a letter to check its frame. A dot marks an unclear tap.';
+    get('hint').textContent = hint;
+    drawBoard();
+  }
+
+  function seekTo(t) {
+    const time = Math.min(Math.max(t, 0), clip.duration);
+    video.pause();
+    video.currentTime = time;
+    seek.value = time;
+    clock();
+  }
+  function clock() {
+    const t = video.currentTime;
+    seek.value = t;
+    get('clock').textContent = Math.floor(t / 60) + ':' + (t % 60).toFixed(2).padStart(5, '0');
+  }
+  function selectTap(i) {
+    if (!taps[i]) return;
+    cursor = i;
+    seekTo(taps[i].t);
+    update();
+  }
+  function amend(key) {
+    if (!taps[cursor] || reference.value) return;
+    taps[cursor].edit = key;
+    update();
+  }
+  function calibrate() {
+    keys = keyMap();
+    taps.forEach(estimate);
+    update();
+  }
+
+  function mount(data) {
+    clip = data;
+    anchors = [];
+    keys = [];
+    taps = clip.taps.map((t, sample) => ({ t, sample, guess: '·', rawTarget: null, close: true }));
+    cursor = 0;
+    reference.value = clip.reference || '';
+    get('input-panel').open = !!reference.value;
+    get('again').hidden = !!startingClip;
+    get('hand-panel').hidden = !!startingClip || typeof window.trackPracticeHands !== 'function';
+    get('hands').disabled = false;
+    message(get('hand-status'), '');
+    board.setAttribute('viewBox', '0 0 ' + clip.width + ' ' + clip.height);
+    document.documentElement.style.setProperty('--ratio', clip.width / clip.height);
+    seek.max = clip.duration;
+    message(get('save-error'), '');
+    if (file) video.src = URL.createObjectURL(file);
+    show('editor');
+    update();
+  }
+  board.addEventListener('click', (e) => {
+    const rect = board.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) * clip.width) / rect.width;
+    const y = ((e.clientY - rect.top) * clip.height) / rect.height;
+    video.pause();
+    if (keys.length) {
+      const point = keys.find((k) => Math.hypot(x - k.target[0], y - k.target[1]) < k.target[2] * 0.4);
+      if (point) amend(point.key);
+    } else if (anchors.length < 4) {
+      anchors.push([x, y]);
+      calibrate();
+      if (keys.length && taps.length) selectTap(cursor);
+    }
+  });
+  get('reset').onclick = () => {
+    anchors = [];
+    calibrate();
+  };
+  get('play').onclick = () => {
+    if (video.paused)
+      video
+        .play()
+        .catch(() =>
+          message(get('save-error'), 'This browser cannot play this video. Try an H.264 MP4.'),
+        );
+    else video.pause();
+  };
+  video.onplay = () => (get('play').textContent = 'Pause');
+  video.onpause = () => (get('play').textContent = 'Play');
+  video.ontimeupdate = clock;
+  seek.oninput = () => {
+    seekTo(Number(seek.value));
+    if (taps.length) {
+      cursor = taps.reduce(
+        (best, tap, i) =>
+          Math.abs(tap.t - video.currentTime) < Math.abs(taps[best].t - video.currentTime) ? i : best,
+        0,
+      );
+      update();
+    }
+  };
+  get('prev').onclick = () => selectTap(cursor - 1);
+  get('next').onclick = () => selectTap(cursor + 1);
+  get('add').onclick = () => {
+    video.pause();
+    const t = video.currentTime;
+    let i = taps.findIndex((tap) => Math.abs(tap.t - t) < 0.012);
+    if (i < 0) {
+      const tap = { t };
+      estimate(tap);
+      taps.push(tap);
+      taps.sort((a, b) => a.t - b.t);
+      i = taps.indexOf(tap);
+    }
+    selectTap(i);
+    if (!reference.value) letters.focus();
+  };
+  get('remove').onclick = () => {
+    taps.splice(cursor, 1);
+    cursor = Math.max(0, Math.min(cursor, taps.length - 1));
+    if (taps.length) selectTap(cursor);
+    else update();
+  };
+  letters.onfocus = () => letters.select();
+  letters.oninput = () => amend(Array.from(letters.value).at(-1) || '');
+  get('space').onclick = () => amend(' ');
+  get('enter').onclick = () => amend('\n');
+  reference.oninput = update;
+
+  function playerHTML(url) {
+    const { width, height, duration, times, tips } = clip;
+    const data = JSON.stringify({
+      width,
+      height,
+      duration,
+      times,
+      tips,
+      events,
+      supplied: !!reference.value,
+    }).replaceAll('<', '\\u003c');
+    return playerTemplate
+      .replace('assets/keyboard.mp4', () => url)
+      .replace('__REPLAY_DATA__', () => data);
+  }
+  get('preview').onclick = () => {
+    video.pause();
+    show('view');
+    get('player').srcdoc = playerHTML(video.src);
+  };
+  get('back').onclick = () => {
+    get('player').removeAttribute('srcdoc');
+    show('editor');
+  };
+  get('save').onclick = async () => {
+    const btn = get('save');
+    btn.disabled = true;
+    try {
+      const url = file
+        ? await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          })
+        : video.src;
+      const link = document.createElement('a');
+      link.download = 'typing-replay.html';
+      const blob = new Blob([playerHTML(url)], { type: 'text/html;charset=utf-8' });
+      link.href = URL.createObjectURL(blob);
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    } catch {
+      message(get('save-error'), 'Could not save the replay. Try a shorter clip.');
+    } finally {
+      btn.disabled = false;
+    }
+  };
+  async function load(newFile) {
+    if (!newFile) return;
+    const job = new AbortController();
+    controller = job;
+    message(get('load-error'), '');
+    show('loading');
+    get('progress').value = 0;
+    try {
+      const data = await window.preparePracticeVideo(newFile, {
+        signal: job.signal,
+        onProgress: (v) => (get('progress').value = v),
+      });
+      if (!job.signal.aborted) {
+        file = newFile;
+        mount(data);
+      }
+    } catch (err) {
+      if (job.signal.aborted) return;
+      show('welcome');
+      message(
+        get('load-error'),
+        'Could not read this video. Try a short H.264 MP4 or use the local converter.',
+      );
+    }
+  }
+  get('cancel').onclick = () => {
+    controller?.abort();
+    show('welcome');
+  };
+  get('again').onclick = () => {
+    video.pause();
+    handJob?.abort();
+    controller?.abort();
+    if (file) URL.revokeObjectURL(video.src);
+    video.removeAttribute('src');
+    video.load();
+    file = clip = null;
+    get('pick').value = '';
+    show('welcome');
+  };
+  get('choose').onclick = () => get('pick').click();
+  get('pick').onchange = (e) => load(e.target.files[0]);
+  const welcome = get('welcome');
+  welcome.ondragover = (e) => {
+    e.preventDefault();
+    welcome.classList.add('drag');
+  };
+  welcome.ondragleave = () => welcome.classList.remove('drag');
+  welcome.ondrop = (e) => {
+    e.preventDefault();
+    welcome.classList.remove('drag');
+    load(e.dataTransfer.files[0]);
+  };
+  get('hands').onclick = async () => {
+    const run = new AbortController();
+    handJob = run;
+    video.pause();
+    const progress = get('hand-progress');
+    get('hands').disabled = true;
+    progress.value = 0;
+    progress.hidden = false;
+    message(get('hand-status'), 'Tracking the visible fingers…');
+    try {
+      const found = await window.trackPracticeHands(file, clip, {
+        signal: run.signal,
+        onProgress: (v) => (progress.value = v),
+      });
+      if (run.signal.aborted) return;
+      if (found.tips.some((points) => points.length)) {
+        clip.tips = found.tips;
+        clip.times = found.times;
+        calibrate();
+        message(get('hand-status'), 'Fingertip markers are ready. Open Preview to check them.');
+      } else {
+        message(get('hand-status'), 'No clear hands found. The video and tap review still work.');
+      }
+    } catch {
+      if (!run.signal.aborted)
+        message(
+          get('hand-status'),
+          'Tracking could not start. Check the connection or use the local model option.',
+        );
+    } finally {
+      progress.hidden = true;
+      get('hands').disabled = false;
+    }
+  };
+  if (startingClip) mount(startingClip);
+  else show('welcome');
+})();
+
+</script>
+</body>
+</html>

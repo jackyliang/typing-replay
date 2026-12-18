@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Typing replay</title>
+  <link rel="stylesheet" href="assets/layout.css">
+  <link rel="stylesheet" href="replay.css">
+  <script defer src="assets/replay.js"></script>
+  <script defer src="replay.js"></script>
+</head>
+<body class="bg-white text-neutral-950 antialiased">
+  <main>
+    <h1 class="sr-only">Typing replay</h1>
+    <div class="picture relative overflow-hidden">
+      <video id="film" class="block w-full"
+        aria-label="Your typing video" autoplay muted playsinline preload="auto"
+        src="assets/keyboard.mp4"></video>
+      <svg id="markers" class="absolute inset-0 size-full pointer-events-none"
+        aria-hidden="true"></svg>
+      <p id="problem" class="absolute inset-0 text-pretty" role="alert" hidden></p>
+    </div>
+
+    <div id="controls" class="flex items-center gap-2 sm:gap-3" role="group" aria-label="Video playback">
+      <button class="control" id="play" aria-label="Play">
+        <svg class="size-5" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+          <path id="playIcon" d="M5.5 4.8c0-1.8 1.4-2.6 3-1.7l12 7.2c1.4.8 1.4 2.6 0 3.4l-12 7.2c-1.6.9-3 .1-3-1.7Z"/>
+        </svg>
+      </button>
+      <div class="scrub relative flex-1">
+        <div class="rail" aria-hidden="true"><span id="elapsed"></span></div>
+        <input id="seek" class="absolute inset-0 size-full" type="range" step="1"
+          value="0" min="0" max="1" aria-label="Video position">
+      </div>
+      <span class="time tabular-nums whitespace-nowrap" aria-hidden="true">
+        <span id="now">0:00</span><span class="divider">/</span><span id="total">0:00</span>
+      </span>
+      <div class="select speed">
+        <span id="rateText" aria-hidden="true">1×</span>
+        <select id="rate" aria-label="Playback speed">
+          <option value="0.25">0.25×</option><option value="0.5">0.5×</option>
+          <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option>
+        </select>
+      </div>
+      <button class="control" id="sound" aria-label="Unmute">
+        <svg class="size-5" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+          <path d="M2 9a1.5 1.5 0 0 1 1.5-1.5H7L12 3a1.2 1.2 0 0 1 2 .9v16.2a1.2 1.2 0 0 1-2 .9l-5-4.5H3.5A1.5 1.5 0 0 1 2 15Z"/>
+          <path id="soundIcon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m17 9.5 5 5m0-5-5 5"/>
+        </svg>
+      </button>
+    </div>
+
+    <section id="transcript" aria-label="Typing text">
+      <div class="section-head flex items-center justify-between">
+        <div class="select version" id="picker">
+          <span id="versionText">Estimated text</span>
+          <svg class="size-3" aria-hidden="true" viewBox="0 0 12 12" fill="none">
+            <path d="m2 4.5 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <select id="version" aria-label="Text version">
+            <option value="text">Estimated text</option>
+            <option value="guess">Raw key guesses</option>
+          </select>
+        </div>
+        <div class="actions flex items-center gap-4">
+          <a href="setup.html">Adjust</a>
+          <button id="read" class="flex items-center gap-1.5" aria-label="Full text" aria-haspopup="dialog">
+            Full text
+            <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9.6 2.6H14V7m0-4.4L9 7.6M2 9v4.4h4.4m-4.4 0 5-5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <p id="empty" hidden>Choose Adjust to mark key presses or add your own text.</p>
+      <div id="window"><div id="words"></div></div>
+    </section>
+    <noscript>Turn on JavaScript in this browser to replay the fingertip tracking.</noscript>
+  </main>
+
+  <dialog id="full" aria-labelledby="fullTitle">
+    <div class="flex items-center justify-between gap-4">
+      <h2 id="fullTitle" class="text-xl font-semibold text-balance">Estimated text</h2>
+      <form method="dialog">
+        <button class="control" id="close" aria-label="Close" autofocus>
+          <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 3l10 10M13 3 3 13"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+    <p id="explain" class="text-pretty"></p>
+    <div id="passages" aria-label="Play from a paragraph"></div>
+  </dialog>
+</body>
+</html>
